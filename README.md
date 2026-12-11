@@ -39,7 +39,7 @@ It offers three interfaces over the same engine:
 | Interface | Command | For |
 |-----------|---------|-----|
 | CLI | `wspace <command>` | day-to-day use in a terminal |
-| MCP server | `wspace mcp serve` | AI coding agents (Claude Code, Codex, Cursor, Gemini CLI, OpenCode...) |
+| MCP server | `wspace mcp serve` | AI coding agents (Claude Code, Codex, Cursor, Gemini CLI, Grok Build, OpenCode...) |
 | JSON-lines RPC | `wspace rpc` | desktop clients and other programs |
 
 ## Concepts
@@ -183,8 +183,8 @@ wspace agents status
 wspace agents install --agent claude-code --mcp
 ```
 
-Supported agents: Claude Code, Claude Desktop, Codex, Cursor, Gemini CLI and
-OpenCode. Read-only tools change nothing; destructive tools always require
+Supported agents: Claude Code, Claude Desktop, Codex, Cursor, Gemini CLI, Grok Build
+and OpenCode. Read-only tools change nothing; destructive tools always require
 explicit confirmation and never force on their own. See
 [docs/mcp.md](docs/mcp.md).
 

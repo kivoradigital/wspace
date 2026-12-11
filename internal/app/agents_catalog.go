@@ -47,6 +47,10 @@ const (
 //     `gemini mcp add --scope user <name> <cmd> [args…]`, user servers in
 //     ~/.gemini/settings.json (geminicli.com/docs/cli/skills,
 //     /tools/mcp-server; `gemini mcp add --help`).
+//   - Grok Build: user skills in ~/.grok/skills; `grok mcp add --scope user
+//     [-e KEY=VALUE] <name> -- <cmd>`, user servers in ~/.grok/config.toml
+//     under [mcp_servers.<name>] (docs.x.ai/build/features/mcp-servers; xai-org/grok-build
+//     user guide 07-mcp-servers.md and 08-skills.md).
 //   - OpenCode: global skills in ~/.config/opencode/skills (also
 //     ~/.claude/skills, ~/.agents/skills); MCP under "mcp" in
 //     ~/.config/opencode/opencode.json; its `mcp add` is interactive, so
@@ -110,6 +114,15 @@ var agentCatalog = []agentDef{
 		cliArgs: func(server, command string, env []string) []string {
 			args := append([]string{"mcp", "add", "--scope", "user"}, envFlags("--env", env)...)
 			return append(args, server, command, "mcp", "serve")
+		},
+	},
+	{
+		id: "grok", name: "Grok Build", configDir: ".grok", commands: []string{"grok"},
+		skillsDir: ".grok/skills",
+		mcpMethod: MCPMethodCLI, mcpConfig: ".grok/config.toml", mcpFormat: formatCodexTOML, cli: "grok",
+		cliArgs: func(server, command string, env []string) []string {
+			args := append([]string{"mcp", "add", "--scope", "user"}, envFlags("--env", env)...)
+			return append(args, server, "--", command, "mcp", "serve")
 		},
 	},
 	{

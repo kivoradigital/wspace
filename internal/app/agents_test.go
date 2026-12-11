@@ -266,7 +266,7 @@ func TestAgentsStatus_DetectsAgentsByConfigDirectoryOrExecutable(t *testing.T) {
 	for _, a := range r.Agents {
 		ids = append(ids, a.ID)
 	}
-	if got := strings.Join(ids, ","); got != "claude-code,claude-desktop,codex,cursor,gemini,opencode" {
+	if got := strings.Join(ids, ","); got != "claude-code,claude-desktop,codex,cursor,gemini,grok,opencode" {
 		t.Fatalf("agents = %s", got)
 	}
 	for id, want := range map[string]bool{"claude-code": true, "opencode": true, "gemini": true, "codex": false, "cursor": false, "claude-desktop": false} {
@@ -276,7 +276,7 @@ func TestAgentsStatus_DetectsAgentsByConfigDirectoryOrExecutable(t *testing.T) {
 	}
 	for id, dir := range map[string]string{
 		"claude-code": "/.claude/skills", "opencode": "/.config/opencode/skills", "gemini": "/.gemini/skills",
-		"cursor": "/.cursor/skills", "codex": "/.agents/skills", "claude-desktop": "",
+		"cursor": "/.cursor/skills", "codex": "/.agents/skills", "claude-desktop": "", "grok": "/.grok/skills",
 	} {
 		a := agentByID(t, r.Agents, id)
 		want := ""
