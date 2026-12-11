@@ -14,8 +14,9 @@ import (
 
 // StashApply runs `stash apply -q [--index] <hash>`. Applying by commit
 // (not stash@{N}) pins the exact entry the caller verified, however the
-// list shifts meanwhile. git exits 1 for every refusal and stop; stderr
-// tells them apart (LC_ALL=C makes it stable):
+// list shifts meanwhile. git exits 1 for every refusal and stop (128 for
+// the two refusals since git 2.56, which also uses 128 for fatal errors);
+// stderr tells them apart (LC_ALL=C makes it stable):
 //   - "conflicts in index. Try without --index." (nothing changed)
 //   - "... would be overwritten by merge:" + TAB-indented paths (nothing changed)
 //   - anything else after git started changing the worktree (stopped).
@@ -28,7 +29,8 @@ func (a *Adapter) StashApply(ctx context.Context, worktree domain.Path, hash str
 	if restoreIndex {
 		args = append(args, "--index")
 	}
-	code, _, stderr, err := a.runExpecting(ctx, op, worktree, []int{0, 1}, append(args, hash)...)
+	args = append(args, hash)
+	code, _, stderr, err := a.runExpecting(ctx, op, worktree, []int{0, 1, gitFatalExit}, args...)
 	if err != nil {
 		return ports.StashApplyResult{}, err
 	}
@@ -41,8 +43,17 @@ func (a *Adapter) StashApply(ctx context.Context, worktree domain.Path, hash str
 	if files := parseOverwrittenFiles(stderr); len(files) > 0 {
 		return ports.StashApplyResult{Outcome: ports.StashOverwriteRefused, Files: files}, nil
 	}
+	if code == gitFatalExit {
+		// A fatal error that is neither refusal (unknown object, …): git
+		// changed nothing, so it is a failure, not a stop.
+		return ports.StashApplyResult{}, domain.NewOpError(op, classifyError(args, code, stderr), string(worktree), stderr, nil)
+	}
 	return ports.StashApplyResult{Outcome: ports.StashStopped, Files: parseUntrackedNotRestored(stderr)}, nil
 }
+
+// gitFatalExit is git's exit code for a fatal error. git 2.56 also uses it
+// for the stash apply refusals older versions reported with exit code 1.
+const gitFatalExit = 128
 
 // parseUntrackedNotRestored lists the paths of git's "<path> already
 // exists, no checkout" lines (untracked stash files it could not restore).
