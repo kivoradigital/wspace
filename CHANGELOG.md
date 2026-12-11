@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-11
+
+### Added
+
+- Grok Build is a supported agent: `wspace agents` installs the skill in
+  `~/.grok/skills` and registers the MCP server with `grok mcp add`.
+
+### Fixed
+
+- Applying a stash no longer fails with git 2.56, which exits with 128 (not 1)
+  when `--index` conflicts or local changes would be overwritten.
+
 ## [0.2.4] - 2026-10-10
 
 ### Changed
@@ -79,7 +91,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   hooks are detected, cancelled git commands no longer hang, and discarding
   changes keeps the newest backup when file times tie.
 
-[Unreleased]: https://github.com/kivoradigital/wspace/compare/v0.2.4...HEAD
+[Unreleased]: https://github.com/kivoradigital/wspace/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/kivoradigital/wspace/compare/v0.2.4...v0.3.0
 [0.2.4]: https://github.com/kivoradigital/wspace/compare/v0.2.3...v0.2.4
 [0.2.3]: https://github.com/kivoradigital/wspace/compare/v0.2.2...v0.2.3
 [0.2.2]: https://github.com/kivoradigital/wspace/compare/v0.2.1...v0.2.2
