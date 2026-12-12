@@ -353,8 +353,10 @@ func (r *agentsRun) agents(ids []string) ([]agentDef, error) {
 func (r *agentsRun) home(rel string) string { return string(r.deps.Home) + "/" + rel }
 
 func (r *agentsRun) detected(d agentDef) bool {
-	if ok, _ := r.deps.FS.Exists(domain.Path(r.home(d.configDir))); ok {
-		return true
+	if !d.requireCommand {
+		if ok, _ := r.deps.FS.Exists(domain.Path(r.home(d.configDir))); ok {
+			return true
+		}
 	}
 	for _, c := range d.commands {
 		if _, ok := r.deps.Runner.LookPath(c); ok {
