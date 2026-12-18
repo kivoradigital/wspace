@@ -56,11 +56,14 @@ const (
 //     ~/.config/opencode/opencode.json; its `mcp add` is interactive, so
 //     the snippet is shown (opencode.ai/docs/skills, /mcp-servers, /config).
 type agentDef struct {
-	id, name   string
-	configDir  string
-	commands   []string
-	skillsDir  string // "" when the agent has no skills directory
-	darwinOnly bool
+	id, name  string
+	configDir string
+	commands  []string
+	// requireCommand makes the executable the only detection signal: the
+	// config directory is ignored because installing the skill creates it.
+	requireCommand bool
+	skillsDir      string // "" when the agent has no skills directory
+	darwinOnly     bool
 
 	mcpMethod MCPMethod
 	mcpConfig string
@@ -117,7 +120,7 @@ var agentCatalog = []agentDef{
 		},
 	},
 	{
-		id: "grok", name: "Grok Build", configDir: ".grok", commands: []string{"grok"},
+		id: "grok", name: "Grok Build", configDir: ".grok", commands: []string{"grok"}, requireCommand: true,
 		skillsDir: ".grok/skills",
 		mcpMethod: MCPMethodCLI, mcpConfig: ".grok/config.toml", mcpFormat: formatCodexTOML, cli: "grok",
 		cliArgs: func(server, command string, env []string) []string {

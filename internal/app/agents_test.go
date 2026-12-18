@@ -838,3 +838,25 @@ func TestInstallAgents_WindowsManualCommandIsQuotedForPowerShell(t *testing.T) {
 		t.Fatalf("status snippet = %s", st.MCPSnippet)
 	}
 }
+
+func TestAgentsStatus_GrokNeedsItsExecutable(t *testing.T) {
+	f := newAgentsFixture(t)
+	f.mkdir(t, agentsHome+"/.grok/skills")
+
+	r, err := app.AgentsStatus(context.Background(), f.deps, app.AgentsStatusInput{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if agentByID(t, r.Agents, "grok").Detected {
+		t.Error("~/.grok alone must not detect Grok Build: installing the skill creates it")
+	}
+
+	f.runner.OnPath["grok"] = "/opt/bin/grok"
+	r, err = app.AgentsStatus(context.Background(), f.deps, app.AgentsStatusInput{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !agentByID(t, r.Agents, "grok").Detected {
+		t.Error("the grok executable must detect Grok Build")
+	}
+}
